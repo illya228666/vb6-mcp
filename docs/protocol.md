@@ -173,6 +173,10 @@ Runs a debug command from the command bars. **Allow-list only** (hard rule 8): `
 
 Shows the component's code pane and puts the cursor at the start of `line` (`CodePane.Show` + `SetSelection`). Needed before Toggle Breakpoint and Run To Cursor, which act on the cursor line. Payload: `selected <component>:<line>`.
 
+### `BOOKMARK <project> <component> <line>`
+
+Shows the code pane, selects the 1-based line using the same validation as `SETSEL`, and executes Edit > Bookmarks > Toggle Bookmark (command bar ID 2525). Selection and execution happen in one request. This editor command does not run project code and returns `OK` US `toggled` after `Execute`. 400 for an invalid line, 404 for a missing project, component or command, and 409 if the command is disabled. The resulting bookmark state is not exposed by VBIDE. Older add-ins return 400 for the unknown verb.
+
 ### `WHERE`
 
 The active code pane: `project US component US startLine US startColumn US endLine US endColumn US procedure`. In break mode this is the **current statement** (verified live: a breakpoint in `AddNumbers` gave line 8, then line 9 after a step); after a compile error it's the highlighted error (spike 6).

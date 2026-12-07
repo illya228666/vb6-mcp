@@ -161,6 +161,10 @@ public sealed class AddinClient(InstanceInfo instance, TimeSpan? timeout = null)
     public Task SetSelectionAsync(string project, string component, int line)
         => SendAsync("SETSEL", project, component, line.ToString(CultureInfo.InvariantCulture));
 
+    /// <summary>Selects a line and toggles its editor bookmark within one add-in request.</summary>
+    public Task ToggleBookmarkAsync(string project, string component, int line)
+        => SendAsync("BOOKMARK", project, component, line.ToString(CultureInfo.InvariantCulture));
+
     /// <summary>Active code pane: project, component, selection and procedure.</summary>
     public async Task<Where> WhereAsync()
     {

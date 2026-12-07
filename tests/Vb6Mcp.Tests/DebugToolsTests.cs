@@ -29,6 +29,7 @@ public static class DebugToolsTests
     {
         public IdeMode Mode = IdeMode.Design;
         public List<string> Commands = [];
+        public List<string[]> Bookmarks = [];
         public FakeAddin Addin;
         public DialogInfo[] Dialogs = [];
 
@@ -40,6 +41,7 @@ public static class DebugToolsTests
                 "PROJECTS" => ("OK", $"1{US}Basic{US}0{US}D:\\b\\Basic.vbp{US}0"),
                 "CMD" => Cmd(a[0]),
                 "SETSEL" => ("OK", "selected"),
+                "BOOKMARK" => Bookmark(a),
                 _ => ("ERR", $"400{US}unknown {verb}"),
             });
         }
@@ -56,6 +58,12 @@ public static class DebugToolsTests
                 _ => Mode,
             };
             return ("QUEUED", "command " + id);
+        }
+
+        (string, string) Bookmark(string[] args)
+        {
+            Bookmarks.Add(args);
+            return ("OK", "toggled");
         }
 
         public IReadOnlyList<Tool> Tools() => new IdeTools(new Env(this)) { CommandWait = TimeSpan.FromSeconds(2) }.All();
@@ -117,6 +125,23 @@ public static class DebugToolsTests
         var off = await Call(tools, "bp_toggle", new JsonObject { ["component"] = "modMath", ["line"] = 8 });
         Assert.True(off.Text.Contains("\"breakpoint\":\"cleared\""), off.Text);
         Assert.SequenceEqual(new[] { "51", "51" }, ide.Commands);
+    }
+
+    [Test]
+    public static async Task BookmarkTargetsOneEditorLineAndRefusesRunMode()
+    {
+        using var ide = new FakeDebugIde(IdeMode.Run);
+        var tools = ide.Tools();
+        var args = new JsonObject { ["component"] = "modMath", ["line"] = 8 };
+        var refused = await Call(tools, "bookmark_toggle", args);
+        Assert.True(refused.IsError, refused.Text);
+        Assert.Equal(0, ide.Bookmarks.Count);
+
+        ide.Mode = IdeMode.Design;
+        var toggled = await Call(tools, "bookmark_toggle", args);
+        Assert.True(!toggled.IsError && toggled.Text.Contains("\"bookmark\":\"toggled\""), toggled.Text);
+        Assert.SequenceEqual(new[] { "Basic", "modMath", "8" }, ide.Bookmarks.Single());
+        Assert.Equal(0, ide.Commands.Count, "no debug command is sent");
     }
 
     [Test]

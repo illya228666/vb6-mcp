@@ -26,6 +26,7 @@ Public Function Dispatch(ByVal verb As String, args() As String) As String
     Case "CLICK":      NeedArgs args, 1, 1: payload = ClickButton(args(0))
     Case "CMD":        NeedArgs args, 1, 1: Dispatch = QueueCommand(args(0)): Exit Function
     Case "SETSEL":     NeedArgs args, 3, 3: payload = SetSelectionAt(args(0), args(1), args(2))
+    Case "BOOKMARK":   NeedArgs args, 3, 3: payload = ToggleBookmark(args(0), args(1), args(2))
     Case "WHERE":      NeedArgs args, 0, 0: payload = WhereNow()
     Case "IMM":        NeedArgs args, 2, 2: Dispatch = QueueImmediate(args(0), args(1)): Exit Function
     Case "IMMSELECT":  NeedArgs args, 1, 1: payload = SelectImmediate(args(0))
@@ -317,6 +318,17 @@ Private Function SetSelectionAt(ByVal prjName As String, ByVal cmpName As String
     SetSelectionAt = "selected " & cmpName & ":" & ln
 End Function
 
+' Select and toggle in one IDE dispatch so another request cannot change the target line.
+' Command bar 2525 edits only the editor's bookmarks; it does not run project code.
+Private Function ToggleBookmark(ByVal prjName As String, ByVal cmpName As String, ByVal lineText As String) As String
+    Dim cmd As Object
+    Call SetSelectionAt(prjName, cmpName, lineText)
+    Set cmd = g_VBE.CommandBars.FindControl(, 2525)
+    If cmd Is Nothing Then Err.Raise E_NOTFOUND, , "Toggle Bookmark command not found in this IDE"
+    If Not cmd.Enabled Then Err.Raise E_CONFLICT, , "Toggle Bookmark is disabled in the selected code pane"
+    cmd.Execute
+    ToggleBookmark = "toggled"
+End Function
 ' -> project US component US startLine US startCol US endLine US endCol US procName (active code pane)
 Private Function WhereNow() As String
     Dim pane As VBIDE.CodePane, cm As VBIDE.CodeModule, sl As Long, sc As Long, el As Long, ec As Long, kind As VBIDE.vbext_ProcKind, proc As String

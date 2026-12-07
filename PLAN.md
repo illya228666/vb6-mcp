@@ -145,6 +145,7 @@ The IDE has no debugger API, so the debugging tools combine channels B and C. Ev
 | Start / Full-compile start / Break / Continue / End / Restart | B: command bars |
 | Step Into / Over / Out, Run To Cursor | B, plus `SetSelection` for Run To Cursor |
 | Breakpoints: set / clear / clear all | `SetSelection(line)` then **Toggle Breakpoint** (B). VBIDE can't list breakpoints, so the MCP server keeps its own list, which can drift if the user toggles by hand. Clear All resets it. |
+| Editor bookmarks | One add-in request selects the line and runs the native Toggle Bookmark command. The contract reports execution and leaves bookmark state to the IDE. |
 | Mode (design / run / break) | **IDE main window title** `… [design]` / `[run]` / `[break]` (class `wndclass_desked_gsk`), readable by the non-elevated server without the add-in (**confirmed, spike 2**), plus `EnterRunMode`/`EnterDesignMode` events |
 | Current line when stopped | Active code pane + `GetSelection` in break mode |
 | **Evaluate expression / run statement** | C: type `? expr` + Enter into the **Immediate window** (handle from `VBE.Windows`), read the new text back |

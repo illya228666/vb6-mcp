@@ -73,7 +73,7 @@ public static class McpServerTests
         Assert.SequenceEqual(new[] { "ide_list", "ide_status", "project_components", "code_read", "symbol_outline", "symbol_find", "project_open", "proc_get",
                                     "code_replace_lines", "code_insert", "proc_replace", "project_save", "ide_dialog_respond", "ide_launch",
                                     "run_start", "run_break", "run_continue", "run_end", "step_into", "step_over", "step_out", "run_to_cursor",
-                                    "bp_toggle", "bp_clear_all", "debug_where", "debug_eval", "debug_immediate", "syntax_check", "debug_locals", "debug_callstack", "debug_output", "debug_error",
+                                    "bp_toggle", "bp_clear_all", "bookmark_toggle", "debug_where", "debug_eval", "debug_immediate", "syntax_check", "debug_locals", "debug_callstack", "debug_output", "debug_error",
                                     "ide_kill", "ide_quit", "recovery_list", "recovery_read", "recovery_restore", "recovery_discard",
                                     "app_windows", "app_tree", "app_click", "app_set_text", "app_mouse", "app_scroll", "app_select", "app_keys", "app_wait", "app_screenshot", "exe_run", "exe_end", "build_make", "build_in_ide", "sync_status", "sync_diff", "sync_take_disk", "sync_take_ide",
             "form_controls", "form_properties", "form_set_property", "form_set_properties", "form_layout", "form_add_control", "form_screenshot", "form_remove_control", "refs_list", "refs_add", "refs_remove", "refs_add_component", "refs_fix_broken", "project_close", "project_add_component", "project_settings", "project_new", "project_checkpoint", "project_rollback", "ide_claim", "ide_release" }, names);

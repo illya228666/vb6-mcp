@@ -13,7 +13,7 @@ p.stdout.on('data', d => {
     if (m.id === 1) { send({ jsonrpc: '2.0', method: 'notifications/initialized' }); send({ jsonrpc: '2.0', id: 2, method: 'tools/list' }); continue; }
     if (m.id !== 2) continue;
     const area = n => /^ide_|^server_/.test(n) ? 'IDEs' : /^project_/.test(n) ? 'Projects' : /^(code_|symbol_|proc_)/.test(n) ? 'Code'
-      : /^(run_|step_|bp_|debug_|syntax_)/.test(n) ? 'Run and debug' : /^(app_|exe_)/.test(n) ? 'Running program' : /^form_/.test(n) ? 'Forms'
+      : /^(run_|step_|bp_|bookmark_|debug_|syntax_)/.test(n) ? 'Run and debug' : /^(app_|exe_)/.test(n) ? 'Running program' : /^form_/.test(n) ? 'Forms'
       : /^refs_/.test(n) ? 'References' : /^(com_|compat_)/.test(n) ? 'COM' : /^build_/.test(n) ? 'Builds' : /^sync_/.test(n) ? 'Sync'
       : /^recovery_/.test(n) ? 'Recovery' : /^(ws_|file_|res_)/.test(n) ? 'Workspace (disk)' : 'Other';
     const order = ['IDEs', 'Projects', 'Code', 'Run and debug', 'Running program', 'Forms', 'References', 'COM', 'Builds', 'Sync', 'Workspace (disk)', 'Recovery', 'Other'];

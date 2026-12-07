@@ -73,6 +73,11 @@ public sealed partial class IdeTools
             (a, ct) => BreakpointToggleAsync(a, ct)),
         new("bp_clear_all", "Clear all breakpoints (Ctrl+Shift+F9), including ones the user set.",
             Schema.Object(("pid", "integer", PidDesc, false)), (a, ct) => BreakpointClearAsync(a, ct)),
+        new("bookmark_toggle",
+            "Toggle an editor bookmark on a line in the VB6 IDE. Design or break mode. The IDE does not expose the resulting bookmark state.",
+            Schema.Object(("component", "string", ComponentDesc, true), ("line", "integer", "Line (1-based).", true),
+                          ("project", "string", ProjectDesc, false), ("pid", "integer", PidDesc, false)),
+            (a, _) => BookmarkToggleAsync(a)),
         new("debug_where",
             "Where the IDE is: the active code pane's component, line and procedure (in break mode, the current statement), plus that line's text.",
             Schema.Object(("pid", "integer", PidDesc, false)), (a, _) => WhereAsync(a)),
@@ -264,6 +269,28 @@ public sealed partial class IdeTools
         await Task.Delay(300, ct);
         _breakpoints.Remove(inst.Pid);
         return ToolResult.Ok(new { cleared = true });
+    }
+
+    private async Task<ToolResult> BookmarkToggleAsync(JsonObject a)
+    {
+        var inst = ResolveInstance(a);
+        RequireMode(inst, IdeMode.Design, IdeMode.Break);
+        var (client, project) = await ResolveProjectAsync(a);
+        var component = a.Req("component");
+        int line = a.Int("line") ?? throw new ToolException("missing required argument 'line'");
+        if (line < 1) throw new ToolException("line must be at least 1");
+
+        Audit.Write("bookmark_toggle", inst.Pid, $"{project}.{component}:{line}");
+        try
+        {
+            await client.ToggleBookmarkAsync(project, component, line);
+        }
+        catch (AddinErrorException ex) when (ex.Code == 400 && ex.AddinMessage.Equals("unknown verb BOOKMARK", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ToolException("this IDE is running an older VB6 MCP add-in. Install the updated add-in and reload it in VB6.");
+        }
+
+        return ToolResult.Ok(new { project, component, line, bookmark = "toggled" });
     }
 
     // ---------- inspection ----------

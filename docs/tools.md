@@ -11,7 +11,7 @@ Tools exposed by `vb6mcp` to Claude Code. Every result is a single JSON text ite
 
 ## Tool index
 
-All 95 tools, generated from the server's tool list (`node scripts/tool-index.js`). Details below, by topic.
+All 96 tools, generated from the server's tool list (`node scripts/tool-index.js`). Details below, by topic.
 
 | Area | Tool | What it does |
 |---|---|---|
@@ -41,6 +41,7 @@ All 95 tools, generated from the server's tool list (`node scripts/tool-index.js
 | Code | `symbol_find` | Find where a name is declared in the projects open in running IDEs (procedures, properties, variables, constants, events), from the IDE's own parser |
 | Code | `symbol_outline` | Outline of a component from the IDE's own parser (CodeModule.Members): procedures, properties, events, variables, constants with scope and line spans |
 | Code | `symbol_refs` | Every statement that uses a name (a procedure, variable, constant...) across the projects under the workspace roots: file, line, the full statement… |
+| Run and debug | `bookmark_toggle` | Toggle an editor bookmark on a line in the VB6 IDE. Design or break mode |
 | Run and debug | `bp_clear_all` | Clear all breakpoints (Ctrl+Shift+F9), including ones the user set |
 | Run and debug | `bp_toggle` | Toggle a breakpoint on a line (F9) |
 | Run and debug | `debug_callstack` | The call stack in break mode, most recent call first (from View > Call Stack, which is opened, read and closed again) |
@@ -604,12 +605,15 @@ VB6 has no debugger API. These tools run IDE commands (deferred in the add-in, p
 | `run_to_cursor` | `component`, `line`, `project?`, `pid?` | break, design | sets the cursor, then Ctrl+F8 |
 | `bp_toggle` | `component`, `line`, `project?`, `pid?` | design, break, run (spike 37) | sets the cursor, then F9. Returns the breakpoints this server knows; VBIDE can't list breakpoints, so ones set by hand are unknown |
 | `bp_clear_all` | `pid?` | design, break | Ctrl+Shift+F9 (all breakpoints, including the user's). Not while the program runs: VB ignores it then (spike 37) |
+| `bookmark_toggle` | `component`, `line`, `project?`, `pid?` | design, break | Toggles the editor bookmark at the 1-based line in one add-in request. |
 | `debug_where` | `pid?` | any | active code pane: component, line, column, procedure, line text (in break mode: the current statement) |
 | `debug_eval` | `expression`, `pid?` | break, design | types `? expression` into the Immediate window and returns the new output. An expression that doesn't compile is a tool error with VB's message; the compile-error dialog it caused is closed (a run-time error dialog is left open and reported) |
 | `debug_immediate` | `last?`, `pid?` | any | the Immediate window's text (`Debug.Print` output) |
 | `syntax_check` | `pid?` | design | compiles the code **as it is in the IDE** (unsaved edits included) |
 
 **Verified live** (Basic fixture, 2026-10-13): `syntax_check` (compiles, start + end), `bp_toggle` in `AddNumbers`, `run_start`, the user clicked Add, the IDE stopped at the breakpoint, `debug_where` (line 8, the current statement), `debug_eval` `a` = 1, `b` = 0, `g_callCount` = 0, `step_over` (line 9), `bp_clear_all`, `run_continue`, `run_end`; in design mode `debug_eval` of `PI_APPROX * 2` (6.28318) and `AddNumbers(40, 2)` (42), with the Immediate window's existing content and the user's clipboard text preserved.
+
+**`bookmark_toggle`** sends [`BOOKMARK`](protocol.md#bookmark-project-component-line) to the add-in. For example, `{"component":"modMath","line":8}` returns `{"project":"Basic","component":"modMath","line":8,"bookmark":"toggled"}` after VB6 executes the command. The result does not say whether a bookmark was added or removed. It fails for a missing component, invalid line or disabled command. Upgrade and reload the add-in if the tool reports an older bridge.
 
 **`debug_eval`** result: `{ "expression": "x", "status": "ok", "result": "42" }`. In design mode only module-level and global names are in scope, and calling a function runs it. A dialog that appears while evaluating (e.g. a runtime error) is reported (`status: "dialog"`), not answered.
 

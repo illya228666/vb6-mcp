@@ -36,6 +36,10 @@ This describes **what exists in `src/` and `addin/` now**, and why. The full des
 - **VBIDE is only reachable in-process:** VB6 doesn't register its `VBE` object in the ROT.
 - **The watchdog** exists because the add-in shares the IDE thread: when the debugged program loops or the IDE hangs, the add-in can't answer, and the medium server can only look. Started by the add-in, it inherits elevation (spike 12) and serves from its own threads.
 
+### Editor bookmarks
+
+`bookmark_toggle` sends a fixed `BOOKMARK` request to the add-in. The add-in selects the line and executes the native bookmark command on the IDE thread in the same dispatch. This keeps concurrent calls from changing the selection between those operations. See [spike 46](spikes/46-editor-bookmarks.md).
+
 ### Security
 
 The add-in and the watchdog run elevated and serve loopback TCP; both check a 128-bit token from a discovery file in the user's profile, accept a fixed list of verbs, and act only on VB6 processes (hard rule 8). An elevated process that loads or starts files from a user-writable folder can be abused by other programs running as the same user. In the development layout the add-in DLL (`addin\VB6McpBridge\build`) and the watchdog (`build\watchdog` next to it) are in the repository, which the user can write. Starting the watchdog from the DLL's own folder adds no new exposure, since the DLL itself is already loaded from there.
